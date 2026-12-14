@@ -128,6 +128,24 @@ from .invariant_modules import (
     verify_common_invariant_module_decomposition,
 )
 
+from .certified_reduction import (
+    Edge, FiniteGround, ReductionCertificate, ReductionError,
+    discover_reduction, verify_reduction,
+)
+
+from .symbolic_reduction import (
+    AdmittedSymbolicGround, AffineAction, AffineGround,
+    SymbolicReductionError, admit_symbolic_reduction,
+    discover_symbolic_reduction,
+)
+
+from .guarded_reduction import (
+    AdmittedGuardedGround, GuardedAction, GuardedGround, MigrationPlan,
+    QuotientGuardedAction, admit_guarded_reduction, apply_migration,
+    discover_guarded_reduction, observe_migration_probes, plan_migration,
+    run_guarded, verify_guarded_receipt,
+)
+
 __version__ = "0.2.0"
 
 __all__ = [
@@ -199,4 +217,13 @@ __all__ = [
     "InvariantModuleError", "CommonInvariantModuleDecomposition",
     "discover_common_invariant_decomposition",
     "verify_common_invariant_module_decomposition",
+    "ReductionError", "Edge", "FiniteGround", "ReductionCertificate",
+    "discover_reduction", "verify_reduction",
+    "SymbolicReductionError", "AffineAction", "AffineGround",
+    "AdmittedSymbolicGround", "discover_symbolic_reduction",
+    "admit_symbolic_reduction",
+    "GuardedAction", "GuardedGround", "QuotientGuardedAction",
+    "AdmittedGuardedGround", "MigrationPlan", "discover_guarded_reduction",
+    "admit_guarded_reduction", "run_guarded", "verify_guarded_receipt",
+    "plan_migration", "apply_migration", "observe_migration_probes",
 ]
