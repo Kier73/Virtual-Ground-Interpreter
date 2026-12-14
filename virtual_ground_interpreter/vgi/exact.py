@@ -177,7 +177,78 @@ def rational_weighted_sum(values,weights,*,normalize=False):
         total/=mass
     return RationalValue(total)
 
+Q16_SHIFT = 16
+Q16_SCALE = 1 << Q16_SHIFT
+_Q16_MIN = -(1 << 31)
+_Q16_MAX = (1 << 31) - 1
+
+
+def quantize_q16_tie_even(value: int | float | Fraction | RationalValue) -> int:
+    """Quantize a finite scalar into signed 32-bit Q16.16 fixed-point using round-half-to-even.
+
+    Rejects booleans, NaN, Inf, and out-of-range values fail-closed.
+    """
+    if isinstance(value, bool):
+        raise ExactValueError("boolean cannot be quantized to Q16.16")
+    if isinstance(value, RationalValue):
+        frac = value.value
+    elif isinstance(value, (int, Fraction)):
+        frac = Fraction(value)
+    elif isinstance(value, float):
+        import math
+        if not math.isfinite(value):
+            raise ExactValueError(f"non-finite float rejected at Q16.16 boundary: {value!r}")
+        frac = Fraction(value)
+    else:
+        raise ExactValueError(f"unsupported Q16.16 boundary type: {type(value).__name__}")
+
+    scaled = frac * Q16_SCALE
+    num, den = scaled.numerator, scaled.denominator
+    neg = num < 0
+    anum = -num if neg else num
+    q, rem = divmod(anum, den)
+    twice_rem = rem * 2
+    if twice_rem > den or (twice_rem == den and (q & 1) == 1):
+        q += 1
+    out = -q if neg else q
+    if out < _Q16_MIN or out > _Q16_MAX:
+        raise ExactValueError(f"Q16.16 value {out} overflows int32 range")
+    return out
+
+
+def quantize_boundary_q16(payload):
+    """Recursively quantize all floats/Rationals in a boundary payload to Q16.16 integers."""
+    if payload is None or isinstance(payload, (bool, int, str)):
+        return payload
+    if isinstance(payload, (float, Fraction, RationalValue)):
+        return quantize_q16_tie_even(payload)
+    if isinstance(payload, Mapping):
+        out = {}
+        for k, v in payload.items():
+            if type(k) is not str or not k:
+                raise ExactValueError(f"boundary mapping keys must be non-empty strings, got {type(k).__name__}")
+            out[k] = quantize_boundary_q16(v)
+        return out
+    if isinstance(payload, (list, tuple)):
+        return [quantize_boundary_q16(v) for v in payload]
+    raise ExactValueError(f"unsupported boundary payload type: {type(payload).__name__}")
+
+
+def assert_zero_float_boundary(payload, path: str = "$") -> None:
+    """Fail closed if any float appears anywhere inside a VGI boundary payload."""
+    if isinstance(payload, float):
+        raise ExactValueError(f"floating-point value forbidden at VGI boundary {path}: {payload!r}")
+    if isinstance(payload, Mapping):
+        for k, v in payload.items():
+            assert_zero_float_boundary(k, f"{path}.<key>")
+            assert_zero_float_boundary(v, f"{path}.{k}")
+    elif isinstance(payload, (list, tuple)):
+        for idx, item in enumerate(payload):
+            assert_zero_float_boundary(item, f"{path}[{idx}]")
+
+
 __all__=[
  "ExactValueError","RationalValue","ExactPolynomial","ExactObservable","ExactObservableFrame",
- "rational_sum","rational_mean","rational_variance","rational_weighted_sum"
+ "rational_sum","rational_mean","rational_variance","rational_weighted_sum",
+ "Q16_SHIFT","Q16_SCALE","quantize_q16_tie_even","quantize_boundary_q16","assert_zero_float_boundary",
 ]
