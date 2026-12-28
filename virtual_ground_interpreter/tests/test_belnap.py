@@ -26,6 +26,7 @@ from vgi import (
     EqualityDecision,
     EqualityGuard,
     EvidenceStatus,
+    GroundReconstructionVerifier,
     GroundTransitionSystem,
     GuardedExecutionResult,
     GuardEvaluation,
@@ -1127,6 +1128,163 @@ class SignalGuardAndInterpreterEndToEndTests(unittest.TestCase):
         conflict = ledger2.status("s0", "STEP")
         self.assertEqual(conflict.belnap_evidence, BELNAP_CONFLICT)
         self.assertEqual(conflict.kleene3_with_conflict, (Kleene3.UNKNOWN, True))
+
+        # Finalization exposes accurate Belnap view for REFUSED, CONFLICT, and AUTHORIZED
+        fin_refused = ledger.finalize("s0", "STEP").finalizations[0]
+        self.assertEqual(fin_refused.status, "REFUSED")
+        self.assertEqual(fin_refused.belnap_evidence, BELNAP_NEITHER)
+        self.assertEqual(fin_refused.kleene3_with_conflict, (Kleene3.UNKNOWN, False))
+
+        fin_conflict = ledger2.finalize("s0", "STEP").finalizations[0]
+        self.assertEqual(fin_conflict.status, "CONFLICT")
+        self.assertEqual(fin_conflict.belnap_evidence, BELNAP_CONFLICT)
+        self.assertEqual(fin_conflict.kleene3_with_conflict, (Kleene3.UNKNOWN, True))
+
+        m2_agree = ChannelMessage(
+            "m2-ok", "bus", "frame/1", "observation",
+            {"status": "known", "source_state": "s0", "action": "STEP", "target": "s1", "output": [1]},
+            EncounterProvenance("sB", "cap://2-ok", collector="test"),
+        )
+        exchange_ok = exchange.record_observation(contract, m2_agree)
+        ledger_ok = ledger.ingest_channel_message(
+            exchange_ok,
+            "m2-ok",
+            TransportFrameReceipt.capture(m2_agree, transport_id="t", sequence=2),
+            exchange_ok.to_encounter_ledger(),
+        ).finalize("s0", "STEP")
+        self.assertEqual(ledger_ok.decision("s0", "STEP").belnap_evidence, BELNAP_TRUE)
+        self.assertEqual(ledger_ok.finalizations[0].belnap_evidence, BELNAP_TRUE)
+
+        # GroundReconstructionCertificate does not carry bogus Belnap properties
+        complete_gts = GroundTransitionSystem(
+            states=("s0", "s1"),
+            actions=("STEP",),
+            initial_state="s0",
+            channels=("out",),
+            observations=(
+                TransitionObservation("s0", "STEP", (TransitionOutcome("s1", (1,)),)),
+                TransitionObservation("s1", "STEP", (TransitionOutcome("s1", (2,)),)),
+            ),
+        )
+        cert = GroundReconstructionVerifier().certify(complete_gts, (("STEP",),), context_digest=ctx)
+        self.assertFalse(hasattr(cert, "belnap_evidence"))
+        self.assertFalse(hasattr(cert, "kleene3_with_conflict"))
+
+    def test_verifier_regressions_underdetermined_decision_order_symmetry_and_dual_obligations(self):
+        # Regression 1: UnderdeterminedBranchError normalizes decision when guard_observers
+        # excludes left.observer (u=1 is TRUE at tol=0.02, u=3 scales bound to 0.03 -> NEITHER).
+        id_prog = Program(
+            "observer-subset-underdetermined",
+            (
+                Instruction("LOAD", {"dst": "x", "address": "x"}),
+                Instruction("BRANCH_IDENTITY", {"src": "x", "target": 3, "tolerance_rad": 0.02}),
+                Instruction("HALT"),
+                Instruction("HALT"),
+            ),
+        )
+        clean_u1 = SignalValue(1.0 + 0.0j, 1, 0.01)
+        with self.assertRaises(UnderdeterminedBranchError) as under_exc:
+            self.interpreter.execute(id_prog, {"x": clean_u1}, guard_observers=(3,))
+        self.assertEqual(under_exc.exception.evidence, BELNAP_NEITHER)
+        self.assertIsNone(under_exc.exception.decision.result)
+        self.assertEqual(under_exc.exception.decision.belnap_evidence, BELNAP_NEITHER)
+        self.assertEqual(under_exc.exception.kleene3_with_conflict, (Kleene3.UNKNOWN, False))
+
+        # Regression 2: Order-independent non-classical propagation across binary expressions/guards
+        # (NEITHER + CONFLICT == CONFLICT regardless of operand order).
+        mem = {
+            "a": self.backend.encode_symbol(3, 1),
+            "b": self.backend.encode_symbol(5, 3),
+            "noisy": SignalValue(1.0 + 0.0j, 1, 0.06),
+            "s0": self.backend.encode_symbol(0, 1),
+            "s1": self.backend.encode_symbol(1, 1),
+        }
+        cond_neither = ConditionalExpr(
+            IdentityGuard(InputExpr("noisy"), 0.05), InputExpr("a"), InputExpr("b"),
+        )
+        cond_conflict = ConditionalExpr(
+            MultiObserverEqualityGuard(  # type: ignore[arg-type]
+                InputExpr("s0"), InputExpr("s1"), math.pi / 4, observers=(1, 3),
+            ),
+            InputExpr("a"),
+            InputExpr("b"),
+        )
+        for guard_pair in (
+            (
+                EqualityGuard(cond_neither, cond_conflict, 0.02),
+                EqualityGuard(cond_conflict, cond_neither, 0.02),
+            ),
+            (
+                MultiObserverEqualityGuard(cond_neither, cond_conflict, 0.02, observers=(1, 3)),
+                MultiObserverEqualityGuard(cond_conflict, cond_neither, 0.02, observers=(1, 3)),
+            ),
+            (
+                IdentityGuard(AddExpr(cond_neither, cond_conflict), 0.02),
+                IdentityGuard(AddExpr(cond_conflict, cond_neither), 0.02),
+            ),
+            (
+                IdentityGuard(SubExpr(cond_neither, cond_conflict), 0.02),
+                IdentityGuard(SubExpr(cond_conflict, cond_neither), 0.02),
+            ),
+        ):
+            ev_lr = self.interpreter.evaluate_guard(guard_pair[0], mem)
+            ev_rl = self.interpreter.evaluate_guard(guard_pair[1], mem)
+            self.assertEqual(ev_lr.evidence, BELNAP_CONFLICT)
+            self.assertEqual(ev_rl.evidence, BELNAP_CONFLICT)
+
+        # Regression 3: Dual obligation gates (per-step obligation_id + configured step_obligations)
+        # combine symmetrically via conflict-preserving guard_and so NEITHER never shadows CONFLICT
+        # and TRUE never bypasses an unverified or conflicting configured obligation.
+        base = ProofGroundAdapter.from_lean_trace(make_proof_trace())
+        root, left, right, alt = base.obligation_ids
+        ground = base.with_receipts(
+            (
+                make_receipt(left, "accepted", checker_id="A", receipt_ref="l-ok"),
+                make_receipt(right, "rejected", checker_id="A", receipt_ref="r-no"),
+                make_receipt(root, "accepted", checker_id="A", receipt_ref="root-yes"),
+                make_receipt(root, "rejected", checker_id="B", receipt_ref="root-no"),
+            ),
+            allow_conflicting_receipts=True,
+        )
+        prog = conditional_select_program(0.01)
+        prog_mem = {
+            "input.a": self.backend.encode_symbol(2, 1),
+            "input.b": self.backend.encode_symbol(2, 5),
+        }
+
+        # Configured CONFLICT + per-step NEITHER -> CONFLICT (not shadowed!)
+        m_cfg_conflict = self.interpreter.instantiate(
+            prog, prog_mem, proof_ground=ground, step_obligations={0: root},
+        )
+        o1 = m_cfg_conflict.step_outcome(proof_ground=ground, obligation_id=alt)
+        self.assertFalse(o1.accepted)
+        self.assertEqual(o1.refusal_reason, RefusalReason.CONFLICT)
+        self.assertEqual(m_cfg_conflict.pc, 0)
+
+        # Swapped: configured NEITHER + per-step CONFLICT -> CONFLICT
+        m_cfg_neither = self.interpreter.instantiate(
+            prog, prog_mem, proof_ground=ground, step_obligations={0: alt},
+        )
+        o2 = m_cfg_neither.step_outcome(proof_ground=ground, obligation_id=root)
+        self.assertFalse(o2.accepted)
+        self.assertEqual(o2.refusal_reason, RefusalReason.CONFLICT)
+        self.assertEqual(m_cfg_neither.pc, 0)
+
+        # Configured NEITHER + per-step TRUE -> NEITHER (fail-closed, no bypass!)
+        o3 = m_cfg_neither.step_outcome(proof_ground=ground, obligation_id=left)
+        self.assertFalse(o3.accepted)
+        self.assertEqual(o3.refusal_reason, RefusalReason.NEITHER)
+        self.assertEqual(m_cfg_neither.pc, 0)
+
+        # Same obligation ID across two opposing grounds (TRUE vs FALSE) -> CONFLICT!
+        ground_alt_rej = base.with_receipts((make_receipt(left, "rejected", receipt_ref="l-no"),))
+        m_cfg_acc = self.interpreter.instantiate(
+            prog, prog_mem, proof_ground=ground, step_obligations={0: left},
+        )
+        o4 = m_cfg_acc.step_outcome(proof_ground=ground_alt_rej, obligation_id=left)
+        self.assertFalse(o4.accepted)
+        self.assertEqual(o4.refusal_reason, RefusalReason.CONFLICT)
+        self.assertEqual(m_cfg_acc.pc, 0)
 
 
 if __name__ == "__main__":

@@ -109,9 +109,20 @@ class UnderdeterminedBranchError(AmbiguousBranchError):
     """Branch refused due to absence of decisive evidence (`RefusalReason.NEITHER`)."""
 
     def __init__(self, pc: int, decision: EqualityDecision, *, detail: str = ""):
+        neither_decision = (
+            decision
+            if decision.belnap_evidence.is_neither
+            else EqualityDecision(
+                None,
+                decision.distance_rad,
+                decision.uncertainty_rad,
+                decision.tolerance_rad,
+                evidence=BELNAP_NEITHER,
+            )
+        )
         super().__init__(
             pc,
-            decision,
+            neither_decision,
             refusal_reason=RefusalReason.NEITHER,
             evidence=BELNAP_NEITHER,
             detail=detail,
@@ -337,6 +348,51 @@ class VirtualGroundInterpreter:
         )
         return machine.run(max_steps=max_steps)
 
+    def _eval_signal_pair(
+        self,
+        left_expr: Any,
+        right_expr: Any,
+        memory: Mapping[str, SignalValue],
+        *,
+        proof_ground: "ProofGround | None",
+        observers: Sequence[int] | None,
+        conflict_preserving: bool,
+    ) -> tuple[SignalValue, SignalValue]:
+        """Evaluate both operands symmetrically, combining non-classical guards via `oplus`."""
+        left_val: SignalValue | None = None
+        left_nc: GuardEvaluation | None = None
+        right_val: SignalValue | None = None
+        right_nc: GuardEvaluation | None = None
+        try:
+            left_val = self._eval_signal_expr(
+                left_expr, memory, proof_ground=proof_ground,
+                observers=observers, conflict_preserving=conflict_preserving,
+            )
+        except _NonClassicalSignalGuard as exc:
+            left_nc = exc.evaluation
+        try:
+            right_val = self._eval_signal_expr(
+                right_expr, memory, proof_ground=proof_ground,
+                observers=observers, conflict_preserving=conflict_preserving,
+            )
+        except _NonClassicalSignalGuard as exc:
+            right_nc = exc.evaluation
+        if left_nc is not None and right_nc is not None:
+            merged = left_nc.evidence.oplus(right_nc.evidence)
+            raise _NonClassicalSignalGuard(
+                GuardEvaluation(
+                    evidence=merged,
+                    detail=f"oplus({left_nc.detail}, {right_nc.detail})",
+                    sources=left_nc.sources + right_nc.sources,
+                )
+            )
+        if left_nc is not None:
+            raise _NonClassicalSignalGuard(left_nc)
+        if right_nc is not None:
+            raise _NonClassicalSignalGuard(right_nc)
+        assert left_val is not None and right_val is not None
+        return left_val, right_val
+
     def _eval_signal_expr(
         self,
         expr: Any,
@@ -358,22 +414,14 @@ class VirtualGroundInterpreter:
             self._validate_value(value)
             return value
         if isinstance(expr, AddExpr):
-            left = self._eval_signal_expr(
-                expr.left, memory, proof_ground=proof_ground,
-                observers=observers, conflict_preserving=conflict_preserving,
-            )
-            right = self._eval_signal_expr(
-                expr.right, memory, proof_ground=proof_ground,
+            left, right = self._eval_signal_pair(
+                expr.left, expr.right, memory, proof_ground=proof_ground,
                 observers=observers, conflict_preserving=conflict_preserving,
             )
             return self.backend.add(left, right)
         if isinstance(expr, SubExpr):
-            left = self._eval_signal_expr(
-                expr.left, memory, proof_ground=proof_ground,
-                observers=observers, conflict_preserving=conflict_preserving,
-            )
-            right = self._eval_signal_expr(
-                expr.right, memory, proof_ground=proof_ground,
+            left, right = self._eval_signal_pair(
+                expr.left, expr.right, memory, proof_ground=proof_ground,
                 observers=observers, conflict_preserving=conflict_preserving,
             )
             return self.backend.sub(left, right)
@@ -448,12 +496,8 @@ class VirtualGroundInterpreter:
             )
         if isinstance(guard, EqualityGuard):
             try:
-                left = self._eval_signal_expr(
-                    guard.left, mem, proof_ground=proof_ground,
-                    observers=observers, conflict_preserving=conflict_preserving,
-                )
-                right = self._eval_signal_expr(
-                    guard.right, mem, proof_ground=proof_ground,
+                left, right = self._eval_signal_pair(
+                    guard.left, guard.right, mem, proof_ground=proof_ground,
                     observers=observers, conflict_preserving=conflict_preserving,
                 )
             except _NonClassicalSignalGuard as non_classical:
@@ -474,12 +518,8 @@ class VirtualGroundInterpreter:
             )
         if isinstance(guard, MultiObserverEqualityGuard):
             try:
-                left = self._eval_signal_expr(
-                    guard.left, mem, proof_ground=proof_ground,
-                    observers=observers, conflict_preserving=conflict_preserving,
-                )
-                right = self._eval_signal_expr(
-                    guard.right, mem, proof_ground=proof_ground,
+                left, right = self._eval_signal_pair(
+                    guard.left, guard.right, mem, proof_ground=proof_ground,
                     observers=observers, conflict_preserving=conflict_preserving,
                 )
             except _NonClassicalSignalGuard as non_classical:
@@ -894,16 +934,34 @@ class SignalStateMachine:
             active_ground = proof_ground if proof_ground is not None else self._proof_ground
             if active_ground is None:
                 raise RuntimeErrorVGI("obligation_id requires a ProofGround")
-            guard_eval = active_ground.evaluate_guard(
+            step_eval = active_ground.evaluate_guard(
                 obligation_id,
                 include_and_or=self._include_and_or if include_and_or is None else include_and_or,
                 conflict_preserving=(
                     self._conflict_preserving if conflict_preserving is None else conflict_preserving
                 ),
             )
-            if not guard_eval.admitted:
-                reason = guard_eval.refusal_reason or RefusalReason.NEITHER
-                return StepOutcome.refuse(reason, detail=guard_eval.detail, evidence=guard_eval.evidence)
+            if self._proof_ground is not None and self.pc in self._step_obligations:
+                cfg_oid = self._step_obligations[self.pc]
+                cfg_eval = self._proof_ground.evaluate_guard(
+                    cfg_oid,
+                    include_and_or=self._include_and_or,
+                    conflict_preserving=self._conflict_preserving,
+                )
+                if obligation_id == cfg_oid and step_eval.evidence.oplus(cfg_eval.evidence).is_conflict:
+                    combined_ev = BELNAP_CONFLICT
+                else:
+                    combined_ev = step_eval.evidence.guard_and(cfg_eval.evidence)
+                if not combined_ev.legacy_projection():
+                    reason = combined_ev.refusal_reason() or RefusalReason.NEITHER
+                    return StepOutcome.refuse(
+                        reason,
+                        detail=f"{step_eval.detail}; {cfg_eval.detail}",
+                        evidence=combined_ev,
+                    )
+            elif not step_eval.admitted:
+                reason = step_eval.refusal_reason or RefusalReason.NEITHER
+                return StepOutcome.refuse(reason, detail=step_eval.detail, evidence=step_eval.evidence)
 
         previous_extra = self._extra_guard
         if extra_guard is not None:
