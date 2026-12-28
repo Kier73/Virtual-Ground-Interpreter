@@ -8,6 +8,13 @@ import math
 from types import MappingProxyType
 from typing import Any, Mapping, Sequence
 
+from .belnap import (
+    BELNAP_CONFLICT,
+    BELNAP_NEITHER,
+    BELNAP_TRUE,
+    BelnapEvidence,
+    Kleene3,
+)
 from .ir import Instruction, Program
 from .values import Signal8Backend, SignalValue
 
@@ -213,6 +220,23 @@ class GroundTransitionSystem:
             raise TransitionSystemError("query uses an undeclared state or action")
         item = self._lookup.get((source, action))
         return "unknown" if item is None else item.status
+
+    def evidence_status(self, source: str, action: str) -> BelnapEvidence:
+        """Lossless 4-valued Belnap-Dunn evidence status for `(source, action)`.
+
+        Maps `"known"` -> `TRUE`, `"unknown"` -> `NEITHER` (absence of evidence),
+        and `"ambiguous"` -> `CONFLICT` (overdetermined alternatives).
+        """
+        raw = self.status(source, action)
+        if raw == "known":
+            return BELNAP_TRUE
+        if raw == "ambiguous":
+            return BELNAP_CONFLICT
+        return BELNAP_NEITHER
+
+    def kleene3_with_conflict(self, source: str, action: str) -> tuple[Kleene3, bool]:
+        """Lossless `(Kleene3, conflict)` projection for `(source, action)`."""
+        return self.evidence_status(source, action).to_kleene3_with_conflict()
 
     def step(self, source: str, action: str, *, index: int = 0) -> TransitionStep:
         if source not in self.states:

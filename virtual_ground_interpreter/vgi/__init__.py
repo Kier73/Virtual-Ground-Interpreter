@@ -1,11 +1,22 @@
 """Virtual Ground Interpreter: a bounded signal-state execution reference."""
+from .belnap import (
+    AndGuard, BELNAP_CONFLICT, BELNAP_FALSE, BELNAP_NEITHER, BELNAP_TRUE,
+    BELNAP_VALUES, BelnapError, BelnapEvidence, BelnapGuardExpr, ConsensusGuard,
+    ConstantEvidenceGuard, EvidenceStatus, GuardEvaluation, JoinGuard, Kleene3,
+    MultiObserverEqualityGuard, MultiObserverIdentityGuard, NotGuard, OrGuard,
+    ProofObligationGuard, RefusalReason, StepOutcome, belnap_and, belnap_not,
+    belnap_oplus, belnap_or, belnap_otimes, from_kleene3_with_conflict,
+    to_kleene3, to_kleene3_with_conflict,
+)
 from .ground import GroundSpec, SIGNAL8_GROUND
 from .compiler import (AddExpr, ConditionalExpr, EqualityGuard, IdentityGuard, InputExpr,
                        OutputSpec, ReframeExpr, SubExpr, TaskCompileError, TaskCompiler, TaskSpec)
 from .ir import Instruction, Program, ProgramError
 from .machine import (
-    AmbiguousBranchError, ExecutionResult, MissingMemoryCell, MissingRegister,
-    RuntimeErrorVGI, SignalStateMachine, StepLimitExceeded, VirtualGroundInterpreter,
+    AmbiguousBranchError, ConflictingBranchError, ExecutionResult,
+    GuardRefusalError, GuardedExecutionResult, MissingMemoryCell, MissingRegister,
+    RuntimeErrorVGI, SignalStateMachine, StepLimitExceeded,
+    UnderdeterminedBranchError, VirtualGroundInterpreter,
 )
 from .values import (AmbiguousSymbolObservation, EqualityDecision, OBSERVERS,
                      Signal8Backend, SignalValue, ValueErrorVGI)
@@ -152,8 +163,18 @@ __all__ = [
     "__version__", "GroundSpec", "SIGNAL8_GROUND", "Instruction", "Program", "ProgramError",
     "AddExpr", "ConditionalExpr", "EqualityGuard", "IdentityGuard", "InputExpr",
     "OutputSpec", "ReframeExpr", "SubExpr", "TaskCompileError", "TaskCompiler", "TaskSpec",
-    "AmbiguousBranchError", "ExecutionResult", "MissingMemoryCell", "MissingRegister",
+    "AmbiguousBranchError", "UnderdeterminedBranchError", "ConflictingBranchError",
+    "GuardRefusalError", "GuardedExecutionResult",
+    "ExecutionResult", "MissingMemoryCell", "MissingRegister",
     "RuntimeErrorVGI", "SignalStateMachine", "StepLimitExceeded", "VirtualGroundInterpreter",
+    "BelnapError", "Kleene3", "EvidenceStatus", "RefusalReason", "BelnapEvidence",
+    "BELNAP_NEITHER", "BELNAP_TRUE", "BELNAP_FALSE", "BELNAP_CONFLICT", "BELNAP_VALUES",
+    "GuardEvaluation", "StepOutcome",
+    "ConstantEvidenceGuard", "ProofObligationGuard",
+    "MultiObserverIdentityGuard", "MultiObserverEqualityGuard",
+    "NotGuard", "AndGuard", "OrGuard", "JoinGuard", "ConsensusGuard", "BelnapGuardExpr",
+    "belnap_not", "belnap_and", "belnap_or", "belnap_oplus", "belnap_otimes",
+    "to_kleene3", "to_kleene3_with_conflict", "from_kleene3_with_conflict",
     "EqualityDecision", "OBSERVERS", "Signal8Backend", "SignalValue", "ValueErrorVGI",
     "AmbiguousSymbolObservation", "GroundTransitionSystem", "TransitionObservation",
     "TransitionOutcome", "TransitionStep", "TransitionRun", "TransitionSystemError",

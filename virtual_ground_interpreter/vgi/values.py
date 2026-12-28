@@ -8,7 +8,17 @@ from __future__ import annotations
 from dataclasses import dataclass
 import cmath
 import math
-from typing import Final
+from typing import Final, Sequence
+
+from .belnap import (
+    BELNAP_FALSE,
+    BELNAP_NEITHER,
+    BELNAP_TRUE,
+    BelnapEvidence,
+    GuardEvaluation,
+    Kleene3,
+    RefusalReason,
+)
 
 
 OBSERVERS: Final[tuple[int, ...]] = (1, 3, 5, 7)
@@ -80,12 +90,67 @@ class SignalValue:
 
 @dataclass(frozen=True, slots=True)
 class EqualityDecision:
-    """A robust equality decision with its geometric evidence."""
+    """A robust equality decision with its geometric and 4-valued Belnap evidence."""
 
     result: bool | None
     distance_rad: float
     uncertainty_rad: float
     tolerance_rad: float
+    evidence: BelnapEvidence | None = None
+
+    def __post_init__(self) -> None:
+        if self.result is not None and type(self.result) is not bool:
+            raise ValueErrorVGI("EqualityDecision.result must be bool or None")
+        if self.evidence is None:
+            derived = (
+                BELNAP_TRUE
+                if self.result is True
+                else BELNAP_FALSE
+                if self.result is False
+                else BELNAP_NEITHER
+            )
+            object.__setattr__(self, "evidence", derived)
+        else:
+            if not isinstance(self.evidence, BelnapEvidence):
+                raise ValueErrorVGI("EqualityDecision.evidence must be a BelnapEvidence")
+            if self.evidence.to_bool_or_none() != self.result:
+                raise ValueErrorVGI(
+                    "EqualityDecision.evidence is inconsistent with EqualityDecision.result"
+                )
+
+    @property
+    def belnap_evidence(self) -> BelnapEvidence:
+        assert self.evidence is not None
+        return self.evidence
+
+    @property
+    def kleene3(self) -> Kleene3:
+        return self.belnap_evidence.to_kleene3()
+
+    @property
+    def is_conflict(self) -> bool:
+        return self.belnap_evidence.is_conflict
+
+    @property
+    def kleene3_with_conflict(self) -> tuple[Kleene3, bool]:
+        return self.belnap_evidence.to_kleene3_with_conflict()
+
+    @property
+    def refusal_reason(self) -> RefusalReason | None:
+        return self.belnap_evidence.refusal_reason()
+
+    def to_guard_evaluation(
+        self,
+        *,
+        detail: str = "",
+        sources: tuple[str, ...] = (),
+    ) -> GuardEvaluation:
+        ev = self.belnap_evidence
+        message = detail or (
+            f"distance={self.distance_rad:.6g}, uncertainty={self.uncertainty_rad:.6g}, "
+            f"tolerance={self.tolerance_rad:.6g} rad"
+        )
+        return GuardEvaluation(evidence=ev, detail=message, sources=sources)
 
     @property
     def lower_bound_rad(self) -> float:
@@ -236,3 +301,98 @@ class Signal8Backend:
     def compare_identity(self, value: SignalValue, tolerance_rad: float) -> EqualityDecision:
         identity = SignalValue(1.0 + 0.0j, value.observer, 0.0)
         return self.compare_equal(value, identity, tolerance_rad)
+
+    def compare_equal_belnap(
+        self,
+        left: SignalValue,
+        right: SignalValue,
+        tolerance_rad: float,
+        *,
+        observers: Sequence[int] | None = None,
+    ) -> GuardEvaluation:
+        """Evaluate signal equality as lossless 4-valued Belnap-Dunn evidence.
+
+        With `observers=None`, wraps the single aligned comparison (`TRUE`,
+        `FALSE`, or `NEITHER`). With explicit `observers`, reframes both signals
+        to each observer coordinate and merges all resulting decisions via
+        `oplus`: consistent certainty stays `TRUE`/`FALSE`, shared uncertainty
+        stays `NEITHER`, and cross-observer disagreement becomes `CONFLICT`.
+        """
+        if observers is None:
+            decision = self.compare_equal(left, right, tolerance_rad)
+            return decision.to_guard_evaluation(sources=(f"observer:{left.observer}",))
+        obs_tuple = tuple(observers)
+        if not obs_tuple or any(
+            type(u) is not int or u not in self.observer_profiles for u in obs_tuple
+        ):
+            raise ValueErrorVGI(f"observers must be non-empty subset of {self.observer_profiles}")
+        per_observer: list[tuple[int, EqualityDecision]] = []
+        for observer in obs_tuple:
+            reframed_left = self.reframe(left, observer)
+            reframed_right = self.reframe(right, observer)
+            per_observer.append(
+                (observer, self.compare_equal(reframed_left, reframed_right, tolerance_rad))
+            )
+        merged = BelnapEvidence.oplus_all(decision.belnap_evidence for _, decision in per_observer)
+        sources = tuple(f"observer:{observer}" for observer, _ in per_observer)
+        summary = ", ".join(
+            f"u={observer}:{decision.belnap_evidence.status.value}"
+            for observer, decision in per_observer
+        )
+        return GuardEvaluation(
+            evidence=merged,
+            detail=f"multi-observer equality ({summary})",
+            sources=sources,
+        )
+
+    def compare_identity_belnap(
+        self,
+        value: SignalValue,
+        tolerance_rad: float,
+        *,
+        observers: Sequence[int] | None = None,
+    ) -> GuardEvaluation:
+        """Evaluate signal identity as lossless 4-valued Belnap-Dunn evidence."""
+        identity = SignalValue(1.0 + 0.0j, value.observer, 0.0)
+        return self.compare_equal_belnap(value, identity, tolerance_rad, observers=observers)
+
+    @staticmethod
+    def _coerce_evidence(
+        item: EqualityDecision | BelnapEvidence | GuardEvaluation,
+    ) -> BelnapEvidence:
+        if isinstance(item, BelnapEvidence):
+            return item
+        if isinstance(item, EqualityDecision):
+            return item.belnap_evidence
+        if isinstance(item, GuardEvaluation):
+            return item.evidence
+        raise ValueErrorVGI(
+            "expected EqualityDecision, GuardEvaluation, or BelnapEvidence, "
+            f"got {type(item).__name__}"
+        )
+
+    def join_equality_decisions(
+        self,
+        *decisions: EqualityDecision | BelnapEvidence | GuardEvaluation,
+    ) -> GuardEvaluation:
+        """Merge independent equality decisions via `oplus` (`knowledgeJoin`)."""
+        evidences = [self._coerce_evidence(item) for item in decisions]
+        merged = BelnapEvidence.oplus_all(evidences)
+        return GuardEvaluation(
+            evidence=merged,
+            detail=f"joined {len(evidences)} evidence sources via oplus",
+            sources=tuple(f"source:{index}" for index in range(len(evidences))),
+        )
+
+    def consensus_equality_decisions(
+        self,
+        *decisions: EqualityDecision | BelnapEvidence | GuardEvaluation,
+    ) -> GuardEvaluation:
+        """Extract shared consensus across equality decisions via `otimes` (`knowledgeMeet`)."""
+        evidences = [self._coerce_evidence(item) for item in decisions]
+        consensus = BelnapEvidence.otimes_all(evidences)
+        return GuardEvaluation(
+            evidence=consensus,
+            detail=f"consensus across {len(evidences)} evidence sources via otimes",
+            sources=tuple(f"source:{index}" for index in range(len(evidences))),
+        )

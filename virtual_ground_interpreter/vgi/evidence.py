@@ -14,6 +14,13 @@ import json
 import re
 from typing import Any, Mapping, Sequence
 
+from .belnap import (
+    BELNAP_CONFLICT,
+    BELNAP_NEITHER,
+    BELNAP_TRUE,
+    BelnapEvidence,
+    Kleene3,
+)
 from .channels import ChannelExchangeLedger
 from .encounters import EncounterLedger
 from .transitions import (
@@ -419,6 +426,20 @@ class TransitionEvidenceDecision:
         }
 
     @property
+    def belnap_evidence(self) -> BelnapEvidence:
+        """Lossless 4-valued Belnap-Dunn evidence view of this policy decision."""
+        if self.status in ("QUORUM", "AUTHORIZED"):
+            return BELNAP_TRUE
+        if self.status == "CONFLICT" or self.conflicting_sources:
+            return BELNAP_CONFLICT
+        return BELNAP_NEITHER
+
+    @property
+    def kleene3_with_conflict(self) -> tuple[Kleene3, bool]:
+        """Lossless `(Kleene3, conflict)` projection distinguishing pending/refused from conflict."""
+        return self.belnap_evidence.to_kleene3_with_conflict()
+
+    @property
     def digest(self) -> str:
         return _digest(self.to_dict())
 
@@ -774,6 +795,20 @@ class GroundReconstructionCertificate:
             "compiler_id": self.compiler_id, "compiler_version": self.compiler_version,
             "scope": self.scope,
         }
+
+    @property
+    def belnap_evidence(self) -> BelnapEvidence:
+        """Lossless 4-valued Belnap-Dunn evidence view of this policy decision."""
+        if self.status in ("QUORUM", "AUTHORIZED"):
+            return BELNAP_TRUE
+        if self.status == "CONFLICT" or self.conflicting_sources:
+            return BELNAP_CONFLICT
+        return BELNAP_NEITHER
+
+    @property
+    def kleene3_with_conflict(self) -> tuple[Kleene3, bool]:
+        """Lossless `(Kleene3, conflict)` projection distinguishing pending/refused from conflict."""
+        return self.belnap_evidence.to_kleene3_with_conflict()
 
     @property
     def digest(self) -> str:
