@@ -8,3 +8,4 @@
 *.png binary
 *.jpg binary
 *.pdf binary
+capabilities/*.capability.json text eol=lf

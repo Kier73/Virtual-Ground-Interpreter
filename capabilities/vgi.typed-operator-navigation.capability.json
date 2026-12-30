@@ -1,0 +1,243 @@
+{
+  "compatibility": {
+    "envelope_schema": "vl.capability-envelope.v1",
+    "platforms": [
+      "linux",
+      "windows",
+      "darwin"
+    ],
+    "protocol_version": "vl.capability-envelope.v1",
+    "python": ">=3.11,<3.14",
+    "python_min": "3.11",
+    "zero_float_wire": true
+  },
+  "dependencies": [
+    {
+      "identity": "vl.rup-verifier",
+      "optional": false,
+      "version_constraint": ">=1.0.0,<2.0.0"
+    },
+    {
+      "identity": "intelligent-emulation.adaptive-interpreter-generator",
+      "optional": false,
+      "version_constraint": ">=1.0.0,<2.0.0"
+    }
+  ],
+  "executable_artifacts": [
+    {
+      "entrypoint": "vgi.typed_operator_navigation",
+      "id": "typed-operator-navigation",
+      "kind": "python_module",
+      "name": "typed-operator-navigation",
+      "path": "virtual_ground_interpreter/vgi/typed_operator_navigation.py",
+      "pythonpath": [
+        "virtual_ground_interpreter"
+      ],
+      "sha256": "a4661de902544cb27d7556f152d27a96c8c3e3d33019681c8cb0c4294673416d",
+      "size_bytes": 27137
+    }
+  ],
+  "identity": "vgi.typed-operator-navigation",
+  "input_contract": {
+    "additional_properties": false,
+    "field_types": {
+      "factors": "list"
+    },
+    "media_type": "application/json",
+    "properties": {
+      "factors": {
+        "items": {
+          "properties": {
+            "codomain": {
+              "properties": {
+                "dimension": {
+                  "type": "integer"
+                },
+                "frame": {
+                  "type": "string"
+                },
+                "modulus": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "frame",
+                "dimension",
+                "modulus"
+              ],
+              "type": "object"
+            },
+            "diagonal": {
+              "type": "array"
+            },
+            "domain": {
+              "properties": {
+                "dimension": {
+                  "type": "integer"
+                },
+                "frame": {
+                  "type": "string"
+                },
+                "modulus": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "frame",
+                "dimension",
+                "modulus"
+              ],
+              "type": "object"
+            },
+            "identity": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "dense",
+                "diagonal"
+              ],
+              "type": "string"
+            },
+            "rows": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "identity",
+            "kind",
+            "domain",
+            "codomain"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "factors"
+    ],
+    "required_fields": [
+      "factors"
+    ],
+    "required_invariants": [
+      "typed-domain-codomain",
+      "bounded",
+      "zero_float"
+    ],
+    "schema": "vl.contract.v1",
+    "type": "object"
+  },
+  "intention": "Compose typed operator chains while preserving domain and codomain boundaries. Domain: typed-operator-composition. Operations: validate-domain, compose-operator-chain, evaluate-homogeneous-map. Tags: peer-export, strict-envelope, four-valued-grounding.",
+  "invariants": [
+    "typed-domain-codomain",
+    "deterministic",
+    "bounded",
+    "zero_float",
+    "content_addressed"
+  ],
+  "output_contract": {
+    "additional_properties": false,
+    "field_types": {
+      "codomain": "dict",
+      "domain": "dict",
+      "factor_count": "int",
+      "fingerprint": "str",
+      "scalar_products_per_vector": "int"
+    },
+    "guaranteed_invariants": [
+      "typed-domain-codomain",
+      "deterministic",
+      "bounded",
+      "zero_float",
+      "content_addressed"
+    ],
+    "media_type": "application/json",
+    "properties": {
+      "codomain": {
+        "type": "object"
+      },
+      "domain": {
+        "type": "object"
+      },
+      "factor_count": {
+        "type": "integer"
+      },
+      "fingerprint": {
+        "type": "string"
+      },
+      "scalar_products_per_vector": {
+        "type": "integer"
+      }
+    },
+    "provided_fields": [
+      "domain",
+      "codomain",
+      "fingerprint",
+      "scalar_products_per_vector",
+      "factor_count"
+    ],
+    "required": [
+      "domain",
+      "codomain",
+      "fingerprint",
+      "scalar_products_per_vector"
+    ],
+    "schema": "vl.contract.v1",
+    "type": "object"
+  },
+  "provenance": {
+    "author": "Kier73",
+    "created_at": "2026-12-30T03:34:11.118Z",
+    "created_by": "Kier73 capability mesh",
+    "digest_algorithm": "sha256",
+    "envelope_sha256": "f1d3adab47ceaef6944b56ef70ad136912a125597883ffeb8b1ed0bbf1cd2434",
+    "lineage_kind": "atomic_peer",
+    "parent_capabilities": [],
+    "producer": "Kier73/Virtual-Ground-Interpreter",
+    "supersedes": null
+  },
+  "resource_requirements": {
+    "deterministic": true,
+    "external_packages": [],
+    "max_bytes_transferred": 1048576,
+    "max_memory_bytes": 67108864,
+    "max_memory_mb": 64,
+    "max_time_ms": 30000,
+    "max_wall_seconds": 30,
+    "network_required": false,
+    "requires_gpu": false,
+    "requires_native_rust": false
+  },
+  "schema": "vl.capability-envelope.v1",
+  "source_repository": "Kier73/Virtual-Ground-Interpreter",
+  "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
+  "verification_evidence": {
+    "checks_passed": 1,
+    "evidence_digest": "477f99672f09d5a923d439b0e8a5b5892b2e2a07cc22f4abbc5d70f80b52a750",
+    "evidence_record": {
+      "artifact_path": "virtual_ground_interpreter/vgi/typed_operator_navigation.py",
+      "artifact_sha256": "a4661de902544cb27d7556f152d27a96c8c3e3d33019681c8cb0c4294673416d",
+      "job_id": 162616281552,
+      "repository": "Kier73/Virtual-Ground-Interpreter",
+      "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
+      "test_suite": "virtual_ground_interpreter/tests/test_typed_operator_navigation.py",
+      "test_suite_sha256": "94cd204b608810384033c9de3c108cf9fb4a8c1f91398be698f1222925e61a70",
+      "workflow_conclusion": "success",
+      "workflow_log_sha256": "fabae2c30b34160b22b88c33644a9eac89d227d78a86032aa51282fd79bec5cb",
+      "workflow_run_id": 52557659800
+    },
+    "evidence_sha256": "477f99672f09d5a923d439b0e8a5b5892b2e2a07cc22f4abbc5d70f80b52a750",
+    "failed_count": 0,
+    "passed": true,
+    "status": "VERIFIED",
+    "test_vectors": [
+      "virtual_ground_interpreter/tests/test_typed_operator_navigation.py",
+      "run:52557659800:success"
+    ],
+    "verifier": "GitHub Actions",
+    "workflow_run_id": 52557659800,
+    "workflow_url": "https://github.com/Kier73/Virtual-Ground-Interpreter/actions/runs/52557659800"
+  },
+  "version": "1.0.0"
+}
