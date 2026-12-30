@@ -112,7 +112,8 @@
       "fail_closed",
       "content_addressed",
       "lossless_decimal_lexemes",
-      "four_valued_logic"
+      "four_valued_logic",
+      "bounded"
     ],
     "media_type": "application/json",
     "properties": {
@@ -185,7 +186,7 @@
     "created_at": "2026-12-30T03:44:03.220Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "45bbba2ca7222efee78a9dcae93e0cceabaa7d814bbaf7f04c04c790d175f70d",
+    "envelope_sha256": "967d09ce92544564dde1dbb90054ccbe0a6b70fcbe5430615512882f0996ba15",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
