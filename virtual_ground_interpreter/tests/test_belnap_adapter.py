@@ -18,7 +18,7 @@ def receipt(*, audit_verified: bool, dag_complete: bool, quarantined=None) -> st
         '"dag_digest":"' + ("a" * 64) + '",'
         '"audit_receipt_sha256":"' + ("b" * 64) + '",'
         '"quarantined_peers":' + quarantined_json + ","
-        '"stalled_neither_peers":["peer-z"],"
+        '"stalled_neither_peers":["peer-z"],'
         '"observation_ratio":0.625,'
         '"total_elapsed_ms":12.750,'
         '"byzantine_detection_latencies_ms":{"peer-a":3.125},'
