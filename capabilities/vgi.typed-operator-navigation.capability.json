@@ -128,20 +128,7 @@
     "schema": "vl.contract.v1",
     "type": "object"
   },
-  "intention": {
-    "domain": "typed-operator-composition",
-    "goal": "Compose typed operator chains while preserving domain and codomain boundaries.",
-    "operations": [
-      "validate-domain",
-      "compose-operator-chain",
-      "evaluate-homogeneous-map"
-    ],
-    "tags": [
-      "peer-export",
-      "strict-envelope",
-      "four-valued-grounding"
-    ]
-  },
+  "intention": "Compose typed operator chains while preserving domain and codomain boundaries. Domain: typed-operator-composition. Operations: validate-domain, compose-operator-chain, evaluate-homogeneous-map. Tags: peer-export, strict-envelope, four-valued-grounding.",
   "invariants": [
     "typed-domain-codomain",
     "deterministic",
@@ -204,7 +191,7 @@
     "created_at": "2026-12-30T03:34:11.118Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "70e28363c10461986b14d60be9a1fbbcfe3ce7df21addc39cfe26592efd2dc80",
+    "envelope_sha256": "f1d3adab47ceaef6944b56ef70ad136912a125597883ffeb8b1ed0bbf1cd2434",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
