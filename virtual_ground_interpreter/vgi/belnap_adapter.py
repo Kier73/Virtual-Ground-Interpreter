@@ -101,7 +101,6 @@ def ground_ecpu_receipt(
     ]
 
     return {
-        "schema": "vl.contract.v1",
         "steps": steps,
         "run_adversarial_audit": True,
         "receipt_sha256": receipt_digest,
