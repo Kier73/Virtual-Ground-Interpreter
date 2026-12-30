@@ -25,9 +25,9 @@
   ],
   "executable_artifacts": [
     {
-      "entrypoint": "vgi.typed_operator_navigation:OperatorChain",
+      "entrypoint": "vgi.typed_operator_navigation",
       "id": "typed-operator-navigation",
-      "kind": "python_callable",
+      "kind": "python_module",
       "name": "typed-operator-navigation",
       "path": "virtual_ground_interpreter/vgi/typed_operator_navigation.py",
       "pythonpath": [
@@ -41,43 +41,91 @@
   "input_contract": {
     "additional_properties": false,
     "field_types": {
-      "codomain": "str",
-      "domain": "str",
-      "operators": "list",
-      "vector": "list"
+      "factors": "list"
     },
     "media_type": "application/json",
     "properties": {
-      "codomain": {
-        "type": "string"
-      },
-      "domain": {
-        "type": "string"
-      },
-      "operators": {
-        "type": "array"
-      },
-      "vector": {
+      "factors": {
+        "items": {
+          "properties": {
+            "codomain": {
+              "properties": {
+                "dimension": {
+                  "type": "integer"
+                },
+                "frame": {
+                  "type": "string"
+                },
+                "modulus": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "frame",
+                "dimension",
+                "modulus"
+              ],
+              "type": "object"
+            },
+            "diagonal": {
+              "type": "array"
+            },
+            "domain": {
+              "properties": {
+                "dimension": {
+                  "type": "integer"
+                },
+                "frame": {
+                  "type": "string"
+                },
+                "modulus": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "frame",
+                "dimension",
+                "modulus"
+              ],
+              "type": "object"
+            },
+            "identity": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "dense",
+                "diagonal"
+              ],
+              "type": "string"
+            },
+            "rows": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "identity",
+            "kind",
+            "domain",
+            "codomain"
+          ],
+          "type": "object"
+        },
         "type": "array"
       }
     },
     "required": [
-      "domain",
-      "codomain",
-      "operators",
-      "vector"
+      "factors"
     ],
     "required_fields": [
-      "domain",
-      "codomain",
-      "operators",
-      "vector"
+      "factors"
     ],
     "required_invariants": [
       "typed-domain-codomain",
-      "bounded"
+      "bounded",
+      "zero_float"
     ],
-    "schema": "vgi.operator-chain.request.v1",
+    "schema": "vl.contract.v1",
     "type": "object"
   },
   "intention": {
@@ -104,38 +152,51 @@
   "output_contract": {
     "additional_properties": false,
     "field_types": {
-      "chain_sha256": "str",
-      "composition_count": "int",
-      "result": "list"
+      "codomain": "dict",
+      "domain": "dict",
+      "factor_count": "int",
+      "fingerprint": "str",
+      "scalar_products_per_vector": "int"
     },
     "guaranteed_invariants": [
-      "deterministic",
       "typed-domain-codomain",
-      "zero_float"
+      "deterministic",
+      "bounded",
+      "zero_float",
+      "content_addressed"
     ],
     "media_type": "application/json",
     "properties": {
-      "chain_sha256": {
-        "type": "string"
+      "codomain": {
+        "type": "object"
       },
-      "composition_count": {
+      "domain": {
+        "type": "object"
+      },
+      "factor_count": {
         "type": "integer"
       },
-      "result": {
-        "type": "array"
+      "fingerprint": {
+        "type": "string"
+      },
+      "scalar_products_per_vector": {
+        "type": "integer"
       }
     },
     "provided_fields": [
-      "result",
-      "chain_sha256",
-      "composition_count"
+      "domain",
+      "codomain",
+      "fingerprint",
+      "scalar_products_per_vector",
+      "factor_count"
     ],
     "required": [
-      "result",
-      "chain_sha256",
-      "composition_count"
+      "domain",
+      "codomain",
+      "fingerprint",
+      "scalar_products_per_vector"
     ],
-    "schema": "vgi.operator-chain.result.v1",
+    "schema": "vl.contract.v1",
     "type": "object"
   },
   "provenance": {
@@ -143,7 +204,7 @@
     "created_at": "2026-12-30T03:34:11.118Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "f5c38d1fef3ce7d6779c8799bde9f2aefb231b2e65ba40519e3e2106026f11ba",
+    "envelope_sha256": "70e28363c10461986b14d60be9a1fbbcfe3ce7df21addc39cfe26592efd2dc80",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
