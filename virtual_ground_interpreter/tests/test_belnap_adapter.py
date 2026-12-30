@@ -7,21 +7,23 @@ from vgi.belnap_adapter import ground_ecpu_receipt
 
 
 def receipt(*, audit_verified: bool, dag_complete: bool, quarantined=None) -> str:
-    value = {
-        "schema": "vl.contract.v1",
-        "status": "audited",
-        "audit_verified": audit_verified,
-        "dag_complete": dag_complete,
-        "dag_digest": "a" * 64,
-        "audit_receipt_sha256": "b" * 64,
-        "quarantined_peers": quarantined or [],
-        "stalled_neither_peers": ["peer-z"],
-        "observation_ratio": 0.625,
-        "total_elapsed_ms": 12.750,
-        "byzantine_detection_latencies_ms": {"peer-a": 3.125},
-        "honest_peers": ["peer-a", "peer-b"],
-    }
-    return json.dumps(value, separators=(",", ":"), sort_keys=True)
+    audit = "true" if audit_verified else "false"
+    complete = "true" if dag_complete else "false"
+    quarantined_json = json.dumps(quarantined or [], separators=(",", ":"))
+    return (
+        '{"schema":"vl.contract.v1",'
+        '"status":"audited",'
+        '"audit_verified":' + audit + ","
+        '"dag_complete":' + complete + ","
+        '"dag_digest":"' + ("a" * 64) + '",'
+        '"audit_receipt_sha256":"' + ("b" * 64) + '",'
+        '"quarantined_peers":' + quarantined_json + ","
+        '"stalled_neither_peers":["peer-z"],"
+        '"observation_ratio":0.625,'
+        '"total_elapsed_ms":12.750,'
+        '"byzantine_detection_latencies_ms":{"peer-a":3.125},'
+        '"honest_peers":["peer-a","peer-b"]}'
+    )
 
 
 @pytest.mark.parametrize(
@@ -51,7 +53,7 @@ def test_decimal_lexemes_are_preserved_without_float_conversion():
     raw = receipt(audit_verified=True, dag_complete=True)
     result = ground_ecpu_receipt(raw, hashlib.sha256(raw.encode()).hexdigest())
     assert result["metric_decimal_lexemes"]["$.observation_ratio"] == "0.625"
-    assert result["metric_decimal_lexemes"]["$.total_elapsed_ms"] == "12.75"
+    assert result["metric_decimal_lexemes"]["$.total_elapsed_ms"] == "12.750"
     assert result["metric_decimal_lexemes"]["$.byzantine_detection_latencies_ms.peer-a"] == "3.125"
 
 
