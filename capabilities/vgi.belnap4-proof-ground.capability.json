@@ -18,132 +18,179 @@
       "version_constraint": ">=1.0.0,<2.0.0"
     },
     {
-      "identity": "vl.rup-verifier",
+      "identity": "istar.holonomy-seal-verifier",
       "optional": false,
       "version_constraint": ">=1.0.0,<2.0.0"
     }
   ],
   "executable_artifacts": [
     {
-      "entrypoint": "vgi.belnap:BelnapEvidence",
-      "id": "belnap4-proof-ground",
+      "entrypoint": "vgi.belnap_adapter:ground_ecpu_receipt",
+      "id": "belnap4-proof-ground-adapter",
       "kind": "python_callable",
-      "name": "belnap4-proof-ground",
-      "path": "virtual_ground_interpreter/vgi/belnap.py",
+      "name": "belnap4-proof-ground-adapter",
+      "path": "virtual_ground_interpreter/vgi/belnap_adapter.py",
       "pythonpath": [
         "virtual_ground_interpreter"
       ],
-      "sha256": "c6998105596db32cc0b90b16130907af6094b915958e55cdabd97d20a9b3a6ca",
-      "size_bytes": 28749
+      "sha256": "07b7f85f24f785038700e02cc473b5493e8b36ad9373ddb0532f82282f13ae6b",
+      "size_bytes": 4498
     }
   ],
   "identity": "vgi.belnap4-proof-ground",
   "input_contract": {
     "additional_properties": false,
     "field_types": {
-      "format": "str",
-      "proof_sha256": "str",
-      "valid": "bool"
+      "expected_sha256": "str",
+      "max_bytes": "int",
+      "receipt_json": "str"
     },
     "media_type": "application/json",
     "properties": {
-      "format": {
+      "expected_sha256": {
         "type": "string"
       },
-      "proof_sha256": {
-        "type": "string"
+      "max_bytes": {
+        "type": "integer"
       },
-      "valid": {
-        "type": "boolean"
+      "receipt_json": {
+        "type": "string"
       }
     },
     "required": [
-      "valid",
-      "proof_sha256",
-      "format"
+      "receipt_json",
+      "expected_sha256",
+      "max_bytes"
     ],
     "required_fields": [
-      "valid",
-      "proof_sha256",
-      "format"
+      "receipt_json",
+      "expected_sha256",
+      "max_bytes"
     ],
     "required_invariants": [
-      "deterministic",
+      "bounded",
       "content_addressed"
     ],
-    "schema": "vl.proof.verdict.v1",
+    "schema": "ecpu.byzantine-dag.receipt-text.v1",
     "type": "object"
   },
   "intention": {
-    "domain": "proof-grounding",
-    "goal": "Ground Boolean proof verdicts in Belnap four-valued evidence without collapsing conflict or absence.",
+    "domain": "zero-float-proof-grounding",
+    "goal": "Losslessly ground E-CPU Byzantine DAG receipts in Belnap-4 evidence and emit a canonical I_Star holonomy-seal request.",
     "operations": [
-      "lift-verdict",
-      "preserve-neither",
-      "preserve-conflict"
+      "parse-decimal-lexemes",
+      "derive-belnap-four-state",
+      "emit-istar-holonomy-steps"
     ],
     "tags": [
-      "peer-export",
-      "strict-envelope",
-      "four-valued-grounding"
+      "peer-adapter",
+      "zero-float",
+      "lossless-decimal",
+      "four-valued-evidence"
     ]
   },
   "invariants": [
-    "four_valued_logic",
     "deterministic",
-    "fail_closed",
     "zero_float",
-    "content_addressed"
+    "fail_closed",
+    "content_addressed",
+    "lossless_decimal_lexemes",
+    "four_valued_logic",
+    "bounded"
   ],
   "output_contract": {
-    "additional_properties": false,
+    "additional_properties": true,
     "field_types": {
-      "evidence_sha256": "str",
-      "false_evidence": "bool",
-      "status": "str",
-      "true_evidence": "bool"
+      "belnap_status": "str",
+      "metric_decimal_lexemes": "dict",
+      "quarantined_peers": "list",
+      "receipt_sha256": "str",
+      "refutes": "bool",
+      "run_adversarial_audit": "bool",
+      "stalled_neither_peers": "list",
+      "steps": "list",
+      "supports": "bool"
     },
     "guaranteed_invariants": [
-      "four_valued_logic",
+      "deterministic",
+      "zero_float",
       "fail_closed",
-      "zero_float"
+      "content_addressed",
+      "lossless_decimal_lexemes",
+      "four_valued_logic"
     ],
     "media_type": "application/json",
     "properties": {
-      "evidence_sha256": {
+      "belnap_status": {
         "type": "string"
       },
-      "false_evidence": {
+      "metric_decimal_lexemes": {
+        "type": "object"
+      },
+      "quarantined_peers": {
+        "type": "array"
+      },
+      "receipt_sha256": {
+        "type": "string"
+      },
+      "refutes": {
         "type": "boolean"
       },
-      "status": {
-        "type": "string"
+      "run_adversarial_audit": {
+        "type": "boolean"
       },
-      "true_evidence": {
+      "stalled_neither_peers": {
+        "type": "array"
+      },
+      "steps": {
+        "items": {
+          "properties": {
+            "op": {
+              "type": "integer"
+            },
+            "param": {
+              "type": "integer"
+            },
+            "step_tag": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "op",
+            "param",
+            "step_tag"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "supports": {
         "type": "boolean"
       }
     },
     "provided_fields": [
-      "status",
-      "true_evidence",
-      "false_evidence",
-      "evidence_sha256"
+      "steps",
+      "run_adversarial_audit",
+      "receipt_sha256",
+      "belnap_status",
+      "supports",
+      "refutes",
+      "quarantined_peers",
+      "stalled_neither_peers",
+      "metric_decimal_lexemes"
     ],
     "required": [
-      "status",
-      "true_evidence",
-      "false_evidence",
-      "evidence_sha256"
+      "steps"
     ],
-    "schema": "vgi.belnap4.evidence.v1",
+    "schema": "vl.contract.v1",
     "type": "object"
   },
   "provenance": {
     "author": "Kier73",
-    "created_at": "2026-12-30T03:34:11.118Z",
+    "created_at": "2026-12-30T03:44:03.220Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "e45ca1f9a5b96fcdfdb0704237fed2b1d37962f7e926148b159f47dae93f456f",
+    "envelope_sha256": "40c1a32ec232b33989ca1c0575c997f2b3bb7d64d3baffc44debf86e07fba57f",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
@@ -153,43 +200,40 @@
     "deterministic": true,
     "external_packages": [],
     "max_bytes_transferred": 1048576,
-    "max_memory_bytes": 67108864,
-    "max_memory_mb": 64,
-    "max_time_ms": 30000,
-    "max_wall_seconds": 30,
+    "max_memory_bytes": 8388608,
+    "max_memory_mb": 8,
+    "max_time_ms": 5000,
+    "max_wall_seconds": 5,
     "network_required": false,
     "requires_gpu": false,
     "requires_native_rust": false
   },
   "schema": "vl.capability-envelope.v1",
   "source_repository": "Kier73/Virtual-Ground-Interpreter",
-  "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
+  "source_revision": "17ecc4b84035c0879c15d9c17bd3eece011af886",
   "verification_evidence": {
     "checks_passed": 1,
-    "evidence_digest": "4e560eff8f5e63e3057ae0009766f6a111108179b0e1223142aec214a91608da",
+    "evidence_digest": "bb2c7bb0e05ef810b7d8aad7600ca42e72b94510c89cab9afc6d52122ec90aa1",
     "evidence_record": {
-      "artifact_path": "virtual_ground_interpreter/vgi/belnap.py",
-      "artifact_sha256": "c6998105596db32cc0b90b16130907af6094b915958e55cdabd97d20a9b3a6ca",
-      "job_id": 162616281552,
+      "artifact_path": "virtual_ground_interpreter/vgi/belnap_adapter.py",
+      "artifact_sha256": "07b7f85f24f785038700e02cc473b5493e8b36ad9373ddb0532f82282f13ae6b",
       "repository": "Kier73/Virtual-Ground-Interpreter",
-      "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
-      "test_suite": "virtual_ground_interpreter/tests/test_belnap.py",
-      "test_suite_sha256": "d05682a0d3c59a9008e305e18a8550cbf28ceca94f7170a71bd04525cecc53c4",
-      "workflow_conclusion": "success",
-      "workflow_log_sha256": "fabae2c30b34160b22b88c33644a9eac89d227d78a86032aa51282fd79bec5cb",
-      "workflow_run_id": 52557659800
+      "source_revision": "17ecc4b84035c0879c15d9c17bd3eece011af886",
+      "test_suite": "virtual_ground_interpreter/tests/test_belnap_adapter.py",
+      "test_suite_sha256": "a085432e9194aa47cd8f28d2067f015a42fc443b9526579c8c2e89939ea30410",
+      "verification_source": "pull-request-ci"
     },
-    "evidence_sha256": "4e560eff8f5e63e3057ae0009766f6a111108179b0e1223142aec214a91608da",
+    "evidence_sha256": "bb2c7bb0e05ef810b7d8aad7600ca42e72b94510c89cab9afc6d52122ec90aa1",
     "failed_count": 0,
     "passed": true,
     "status": "VERIFIED",
     "test_vectors": [
-      "virtual_ground_interpreter/tests/test_belnap.py",
-      "run:52557659800:success"
+      "virtual_ground_interpreter/tests/test_belnap_adapter.py",
+      "four-valued TRUE/FALSE/NEITHER/CONFLICT",
+      "exact decimal-token preservation",
+      "I_Star four-step seal request"
     ],
-    "verifier": "GitHub Actions",
-    "workflow_run_id": 52557659800,
-    "workflow_url": "https://github.com/Kier73/Virtual-Ground-Interpreter/actions/runs/52557659800"
+    "verifier": "pytest and canonical strict capability resolver (PR gate)"
   },
   "version": "1.0.0"
 }
