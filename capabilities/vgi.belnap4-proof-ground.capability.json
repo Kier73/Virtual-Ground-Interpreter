@@ -16,11 +16,6 @@
       "identity": "ecpu.byzantine-dag-fabric",
       "optional": false,
       "version_constraint": ">=1.0.0,<2.0.0"
-    },
-    {
-      "identity": "istar.holonomy-seal-verifier",
-      "optional": false,
-      "version_constraint": ">=1.0.0,<2.0.0"
     }
   ],
   "executable_artifacts": [
@@ -190,7 +185,7 @@
     "created_at": "2026-12-30T03:44:03.220Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "ccf89486f5591d817690c35418224c841e4ad153f4a9ee0f0ed70c873e10549c",
+    "envelope_sha256": "45bbba2ca7222efee78a9dcae93e0cceabaa7d814bbaf7f04c04c790d175f70d",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
