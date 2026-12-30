@@ -33,8 +33,8 @@
       "pythonpath": [
         "virtual_ground_interpreter"
       ],
-      "sha256": "405edccabf5dd4dcf9cc4e5094cb430fc3fc244f536b81a977f201892c9d3977",
-      "size_bytes": 4462
+      "sha256": "e757fc2e34ae065d4f12d5e0ce0623616e318d6edce08b8f85c044e3d590c957",
+      "size_bytes": 4468
     }
   ],
   "identity": "vgi.belnap4-proof-ground",
@@ -190,7 +190,7 @@
     "created_at": "2026-12-30T03:44:03.220Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "69233277da50dae5bdfaacf8f3690b5d8b20ac933f318ab88423e76105761573",
+    "envelope_sha256": "ccf89486f5591d817690c35418224c841e4ad153f4a9ee0f0ed70c873e10549c",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
@@ -210,20 +210,20 @@
   },
   "schema": "vl.capability-envelope.v1",
   "source_repository": "Kier73/Virtual-Ground-Interpreter",
-  "source_revision": "bf8d0e1782a2ce8393e4eb6ad2b101a3b3c39ae5",
+  "source_revision": "97474683dc86c75be0c73b9e1a9e521b03ef8619",
   "verification_evidence": {
     "checks_passed": 1,
-    "evidence_digest": "18a21a0039dcf4ca0dd143eefbe989dd53ffb5888d993056c23e23fc1c2cf2be",
+    "evidence_digest": "0add122c3cdbdcc284bb7af30ff13c3f55de4a1ab0245bf43b89bd8ca547b1c7",
     "evidence_record": {
       "artifact_path": "virtual_ground_interpreter/vgi/belnap_adapter.py",
-      "artifact_sha256": "405edccabf5dd4dcf9cc4e5094cb430fc3fc244f536b81a977f201892c9d3977",
+      "artifact_sha256": "e757fc2e34ae065d4f12d5e0ce0623616e318d6edce08b8f85c044e3d590c957",
       "repository": "Kier73/Virtual-Ground-Interpreter",
-      "source_revision": "bf8d0e1782a2ce8393e4eb6ad2b101a3b3c39ae5",
+      "source_revision": "97474683dc86c75be0c73b9e1a9e521b03ef8619",
       "test_suite": "virtual_ground_interpreter/tests/test_belnap_adapter.py",
-      "test_suite_sha256": "f0d42d24aea01953026c2d01e15ab4d5b4885e45a34eabbf646820d2b35a049b",
+      "test_suite_sha256": "a91ead2db3d2c37cd31df43c7ad3953fbbfed47922d84de551dcaf0c8500cfcf",
       "verification_source": "pull-request-ci"
     },
-    "evidence_sha256": "18a21a0039dcf4ca0dd143eefbe989dd53ffb5888d993056c23e23fc1c2cf2be",
+    "evidence_sha256": "0add122c3cdbdcc284bb7af30ff13c3f55de4a1ab0245bf43b89bd8ca547b1c7",
     "failed_count": 0,
     "passed": true,
     "status": "VERIFIED",
