@@ -94,10 +94,10 @@ def ground_ecpu_receipt(
     # Four deterministic, bounded steps commit the receipt digest and all
     # four Belnap states into the I_Star (2I)^8 holonomy input format.
     steps = [
-        {"op": 0, "param": (digest_lane ^ status_code) & 0x7FFFFFFF, "step_tag": 0},
-        {"op": 1, "param": (digest_lane ^ (status_code << 8)) & 0x7FFFFFFF, "step_tag": 1},
-        {"op": 2, "param": (digest_lane ^ len(quarantined)) & 0x7FFFFFFF, "step_tag": 2},
-        {"op": 3, "param": (digest_lane ^ len(stalled)) & 0x7FFFFFFF, "step_tag": 3},
+        {"op": 0, "param": digest_lane & 0x7FFFFFFF, "step_tag": int(supports)},
+        {"op": 1, "param": (digest_lane ^ 1) & 0x7FFFFFFF, "step_tag": int(refutes)},
+        {"op": 2, "param": (digest_lane ^ status_code) & 0x7FFFFFFF, "step_tag": status_code},
+        {"op": 3, "param": (digest_lane ^ len(stalled)) & 0x7FFFFFFF, "step_tag": len(stalled)},
     ]
 
     return {
