@@ -69,21 +69,7 @@
     "schema": "ecpu.byzantine-dag.receipt-text.v1",
     "type": "object"
   },
-  "intention": {
-    "domain": "zero-float-proof-grounding",
-    "goal": "Losslessly ground E-CPU Byzantine DAG receipts in Belnap-4 evidence and emit a canonical I_Star holonomy-seal request.",
-    "operations": [
-      "parse-decimal-lexemes",
-      "derive-belnap-four-state",
-      "emit-istar-holonomy-steps"
-    ],
-    "tags": [
-      "peer-adapter",
-      "zero-float",
-      "lossless-decimal",
-      "four-valued-evidence"
-    ]
-  },
+  "intention": "Translate verified E-CPU DAG receipts into Belnap-4 evidence and a digest-bound I-Star holonomy request without binary floating-point conversion.",
   "invariants": [
     "deterministic",
     "zero_float",
@@ -186,7 +172,7 @@
     "created_at": "2026-12-30T03:44:03.220Z",
     "created_by": "Kier73 capability mesh",
     "digest_algorithm": "sha256",
-    "envelope_sha256": "967d09ce92544564dde1dbb90054ccbe0a6b70fcbe5430615512882f0996ba15",
+    "envelope_sha256": "cb8b5c13b9cdb5bcfcc298df93c90858034d48dd9bb65086fe68ab52b813bd47",
     "lineage_kind": "atomic_peer",
     "parent_capabilities": [],
     "producer": "Kier73/Virtual-Ground-Interpreter",
