@@ -1,0 +1,195 @@
+{
+  "compatibility": {
+    "envelope_schema": "vl.capability-envelope.v1",
+    "platforms": [
+      "linux",
+      "windows",
+      "darwin"
+    ],
+    "protocol_version": "vl.capability-envelope.v1",
+    "python": ">=3.11,<3.14",
+    "python_min": "3.11",
+    "zero_float_wire": true
+  },
+  "dependencies": [
+    {
+      "identity": "ecpu.byzantine-dag-fabric",
+      "optional": false,
+      "version_constraint": ">=1.0.0,<2.0.0"
+    },
+    {
+      "identity": "vl.rup-verifier",
+      "optional": false,
+      "version_constraint": ">=1.0.0,<2.0.0"
+    }
+  ],
+  "executable_artifacts": [
+    {
+      "entrypoint": "vgi.belnap:BelnapEvidence",
+      "id": "belnap4-proof-ground",
+      "kind": "python_callable",
+      "name": "belnap4-proof-ground",
+      "path": "virtual_ground_interpreter/vgi/belnap.py",
+      "pythonpath": [
+        "virtual_ground_interpreter"
+      ],
+      "sha256": "c6998105596db32cc0b90b16130907af6094b915958e55cdabd97d20a9b3a6ca",
+      "size_bytes": 28749
+    }
+  ],
+  "identity": "vgi.belnap4-proof-ground",
+  "input_contract": {
+    "additional_properties": false,
+    "field_types": {
+      "format": "str",
+      "proof_sha256": "str",
+      "valid": "bool"
+    },
+    "media_type": "application/json",
+    "properties": {
+      "format": {
+        "type": "string"
+      },
+      "proof_sha256": {
+        "type": "string"
+      },
+      "valid": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "valid",
+      "proof_sha256",
+      "format"
+    ],
+    "required_fields": [
+      "valid",
+      "proof_sha256",
+      "format"
+    ],
+    "required_invariants": [
+      "deterministic",
+      "content_addressed"
+    ],
+    "schema": "vl.proof.verdict.v1",
+    "type": "object"
+  },
+  "intention": {
+    "domain": "proof-grounding",
+    "goal": "Ground Boolean proof verdicts in Belnap four-valued evidence without collapsing conflict or absence.",
+    "operations": [
+      "lift-verdict",
+      "preserve-neither",
+      "preserve-conflict"
+    ],
+    "tags": [
+      "peer-export",
+      "strict-envelope",
+      "four-valued-grounding"
+    ]
+  },
+  "invariants": [
+    "four_valued_logic",
+    "deterministic",
+    "fail_closed",
+    "zero_float",
+    "content_addressed"
+  ],
+  "output_contract": {
+    "additional_properties": false,
+    "field_types": {
+      "evidence_sha256": "str",
+      "false_evidence": "bool",
+      "status": "str",
+      "true_evidence": "bool"
+    },
+    "guaranteed_invariants": [
+      "four_valued_logic",
+      "fail_closed",
+      "zero_float"
+    ],
+    "media_type": "application/json",
+    "properties": {
+      "evidence_sha256": {
+        "type": "string"
+      },
+      "false_evidence": {
+        "type": "boolean"
+      },
+      "status": {
+        "type": "string"
+      },
+      "true_evidence": {
+        "type": "boolean"
+      }
+    },
+    "provided_fields": [
+      "status",
+      "true_evidence",
+      "false_evidence",
+      "evidence_sha256"
+    ],
+    "required": [
+      "status",
+      "true_evidence",
+      "false_evidence",
+      "evidence_sha256"
+    ],
+    "schema": "vgi.belnap4.evidence.v1",
+    "type": "object"
+  },
+  "provenance": {
+    "author": "Kier73",
+    "created_at": "2026-12-30T03:34:11.118Z",
+    "created_by": "Kier73 capability mesh",
+    "digest_algorithm": "sha256",
+    "envelope_sha256": "e45ca1f9a5b96fcdfdb0704237fed2b1d37962f7e926148b159f47dae93f456f",
+    "lineage_kind": "atomic_peer",
+    "parent_capabilities": [],
+    "producer": "Kier73/Virtual-Ground-Interpreter",
+    "supersedes": null
+  },
+  "resource_requirements": {
+    "deterministic": true,
+    "external_packages": [],
+    "max_bytes_transferred": 1048576,
+    "max_memory_bytes": 67108864,
+    "max_memory_mb": 64,
+    "max_time_ms": 30000,
+    "max_wall_seconds": 30,
+    "network_required": false,
+    "requires_gpu": false,
+    "requires_native_rust": false
+  },
+  "schema": "vl.capability-envelope.v1",
+  "source_repository": "Kier73/Virtual-Ground-Interpreter",
+  "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
+  "verification_evidence": {
+    "checks_passed": 1,
+    "evidence_digest": "4e560eff8f5e63e3057ae0009766f6a111108179b0e1223142aec214a91608da",
+    "evidence_record": {
+      "artifact_path": "virtual_ground_interpreter/vgi/belnap.py",
+      "artifact_sha256": "c6998105596db32cc0b90b16130907af6094b915958e55cdabd97d20a9b3a6ca",
+      "job_id": 162616281552,
+      "repository": "Kier73/Virtual-Ground-Interpreter",
+      "source_revision": "fee9081ebf6c5ecc36c080afbee57d9719e53aff",
+      "test_suite": "virtual_ground_interpreter/tests/test_belnap.py",
+      "test_suite_sha256": "d05682a0d3c59a9008e305e18a8550cbf28ceca94f7170a71bd04525cecc53c4",
+      "workflow_conclusion": "success",
+      "workflow_log_sha256": "fabae2c30b34160b22b88c33644a9eac89d227d78a86032aa51282fd79bec5cb",
+      "workflow_run_id": 52557659800
+    },
+    "evidence_sha256": "4e560eff8f5e63e3057ae0009766f6a111108179b0e1223142aec214a91608da",
+    "failed_count": 0,
+    "passed": true,
+    "status": "VERIFIED",
+    "test_vectors": [
+      "virtual_ground_interpreter/tests/test_belnap.py",
+      "run:52557659800:success"
+    ],
+    "verifier": "GitHub Actions",
+    "workflow_run_id": 52557659800,
+    "workflow_url": "https://github.com/Kier73/Virtual-Ground-Interpreter/actions/runs/52557659800"
+  },
+  "version": "1.0.0"
+}
