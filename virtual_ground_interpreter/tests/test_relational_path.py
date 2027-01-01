@@ -6,6 +6,7 @@ from vgi import (
     FinitePathStage,
     RelationalPathAdapterError,
     UnknownTransitionError,
+    TransitionCompiler,
     ground_from_relational_path,
 )
 
@@ -19,6 +20,10 @@ class RelationalPathAdapterTests(unittest.TestCase):
         ground = ground_from_relational_path((rotate, flip))
         self.assertTrue(ground.complete)
         result = ground.run(("rotate", "flip"))
+        compiled = TransitionCompiler().compile(ground, 2)
+        compiled_result = compiled.execute(("rotate", "flip"))
+        self.assertEqual(compiled_result.state_trace, result.state_trace)
+        self.assertEqual(compiled_result.outputs, result.outputs)
         expected = tuple(
             flip.transitions[rotate.transitions[x]] for x in range(8)
         )
