@@ -20,6 +20,9 @@ from .machine import (
 )
 from .values import (AmbiguousSymbolObservation, EqualityDecision, OBSERVERS,
                      Signal8Backend, SignalValue, ValueErrorVGI)
+from .relational_observation import (
+    FiniteObserverStage, RelationalObservationAdapterError, ground_from_observers,
+)
 from .relational_path import (
     FinitePathStage, RelationalPathAdapterError, ground_from_relational_path,
 )
@@ -250,4 +253,5 @@ __all__ = [
     "AdmittedGuardedGround", "MigrationPlan", "discover_guarded_reduction",
     "admit_guarded_reduction", "run_guarded", "verify_guarded_receipt",
     "plan_migration", "apply_migration", "observe_migration_probes",
+    "FiniteObserverStage", "RelationalObservationAdapterError", "ground_from_observers",
 ]
