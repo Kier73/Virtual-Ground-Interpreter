@@ -67,10 +67,34 @@ class FiniteObserverStage:
     @property
     def digest(self) -> str:
         return sha256(_canonical({
-            "schema": "vgi.relational-observer.v1",
+            "schema": "mailcpu.finite-observation.v1",
             "observer_id": self.observer_id,
             "labels": list(self.labels),
         })).hexdigest()
+
+    def to_manifest(self) -> dict[str, object]:
+        """Return the shared observer contract used by E-CPU and VGI."""
+        return {
+            "schema": "mailcpu.finite-observation.v1",
+            "observer_id": self.observer_id,
+            "labels": list(self.labels),
+            "digest": self.digest,
+        }
+
+    @classmethod
+    def from_manifest(cls, manifest: object) -> "FiniteObserverStage":
+        """Load only an exact shared-schema manifest with a valid digest."""
+        required = {"schema", "observer_id", "labels", "digest"}
+        if type(manifest) is not dict or set(manifest) != required:
+            raise RelationalObservationAdapterError("observer manifest has an invalid field set")
+        if manifest["schema"] != "mailcpu.finite-observation.v1":
+            raise RelationalObservationAdapterError("unsupported observer manifest schema")
+        if type(manifest["labels"]) is not list or type(manifest["digest"]) is not str:
+            raise RelationalObservationAdapterError("observer manifest has invalid label or digest fields")
+        observer = cls(manifest["observer_id"], tuple(manifest["labels"]))
+        if manifest["digest"] != observer.digest:
+            raise RelationalObservationAdapterError("observer manifest digest mismatch")
+        return observer
 
 
 def ground_from_observers(
