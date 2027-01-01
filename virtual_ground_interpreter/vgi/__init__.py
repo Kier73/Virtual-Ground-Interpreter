@@ -20,7 +20,7 @@ from .machine import (
 )
 from .values import (AmbiguousSymbolObservation, EqualityDecision, OBSERVERS,
                      Signal8Backend, SignalValue, ValueErrorVGI)
-from .transitions import (
+from .relational_path import (\n    FinitePathStage, RelationalPathAdapterError, ground_from_relational_path,\n)\nfrom .transitions import (
     AmbiguousTransitionError, CompiledTransitionProgram, CompiledTransitionRun,
     GroundTransitionSystem, TransitionCompileError, TransitionCompiler,
     TransitionObservation, TransitionOutcome, TransitionRun, TransitionStep,
