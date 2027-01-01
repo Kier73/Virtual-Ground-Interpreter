@@ -516,3 +516,17 @@ and [vgi/invariant_modules.py](vgi/invariant_modules.py). Run:
 
     python -m unittest discover -s tests -p 'test_invariant_modules.py' -v
     python examples/run_invariant_module_decomposition.py
+
+
+## Finite relational path adapter
+
+The new vgi.relational_path adapter maps bounded path-stage tables into the
+existing GroundTransitionSystem contract. Each stage becomes an action;
+executing a sequence of actions composes the relations in order. Unknown
+transitions remain unknown and ambiguous alternatives remain ambiguous rather
+than being silently converted into deterministic behavior.
+
+See [RELATIONAL_PATH_ADAPTER.md](docs/RELATIONAL_PATH_ADAPTER.md) and run
+python -m unittest discover -s tests -p 'test_relational_path.py' -v.
+This is a finite representation bridge, not evidence of physical path
+realization.
