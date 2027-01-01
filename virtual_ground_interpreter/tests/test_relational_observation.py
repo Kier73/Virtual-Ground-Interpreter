@@ -10,6 +10,18 @@ from vgi import (
 
 
 class RelationalObservationAdapterTests(unittest.TestCase):
+    def test_shared_e_cpu_manifest_round_trip_and_digest_refusal(self):
+        observer = FiniteObserverStage("shared-observer", ("north", "south", None, "north"))
+        manifest = observer.to_manifest()
+        restored = FiniteObserverStage.from_manifest(manifest)
+        self.assertEqual(restored, observer)
+        self.assertEqual(restored.digest, observer.digest)
+        self.assertEqual(observer.digest, "09408e9d2e5f1f7c9c3b225cc306cb4303897b8637590402d9f1379a0b0229eb")
+        tampered = dict(manifest)
+        tampered["labels"] = ["north", "north", None, "north"]
+        with self.assertRaises(RelationalObservationAdapterError):
+            FiniteObserverStage.from_manifest(tampered)
+
     def test_joint_observers_emit_unique_signatures_without_changing_state(self):
         a = FiniteObserverStage("observer-a", ("0", "0", "1", "1"))
         b = FiniteObserverStage("observer-b", ("0", "1", "0", "1"))
