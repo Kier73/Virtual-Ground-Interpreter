@@ -16,6 +16,7 @@ class RelationalObservationAdapterTests(unittest.TestCase):
         restored = FiniteObserverStage.from_manifest(manifest)
         self.assertEqual(restored, observer)
         self.assertEqual(restored.digest, observer.digest)
+        self.assertEqual(observer.digest, "09408e9d2e5f1f7c9c3b225cc306cb4303897b8637590402d9f1379a0b0229eb")
         tampered = dict(manifest)
         tampered["labels"] = ["north", "north", None, "north"]
         with self.assertRaises(RelationalObservationAdapterError):
