@@ -530,3 +530,16 @@ See [RELATIONAL_PATH_ADAPTER.md](docs/RELATIONAL_PATH_ADAPTER.md) and run
 python -m unittest discover -s tests -p 'test_relational_path.py' -v.
 This is a finite representation bridge, not evidence of physical path
 realization.
+
+
+## State-preserving relational observers
+
+Finite symbolic observers can be compiled into VGI actions that preserve the
+Ground state while emitting bounded base-8 symbol codes. A sequence of
+observer actions accumulates a joint output trace, so no observer destroys
+state distinctions needed by a later observer.
+
+See docs/RELATIONAL_OBSERVATION_ADAPTER.md. The adapter carries observer
+codebooks and digests in Ground metadata and explicitly disclaims physical
+realization. It can be compiled to the Signal8 instruction representation;
+focused tests compare compiled and interpreted execution.
