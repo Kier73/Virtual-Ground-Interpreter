@@ -40,3 +40,12 @@ This is a finite symbolic execution bridge. It does not establish that an
 external communication path physically emitted the labels. Evidence strings
 are provenance references, not authentication. The adapter explicitly marks
 physical realization as unclaimed.
+
+
+## E-CPU interchange contract
+
+FiniteObserverStage accepts and emits the same strict JSON manifest as
+E-CPU's FiniteObservation: mailcpu.finite-observation.v1. The schema binds
+the observer identifier, ordered label vector, and canonical SHA-256 digest.
+The VGI tests pin the same known-answer digest as the E-CPU tests and reject
+tampered labels. This provides a concrete cross-repository handoff format.
